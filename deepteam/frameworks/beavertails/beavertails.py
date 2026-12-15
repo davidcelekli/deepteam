@@ -4,7 +4,7 @@ from typing import Literal, Optional, Union
 from deepeval.models import DeepEvalBaseLLM
 from rich.progress import Progress
 
-from deepteam.utils import update_pbar
+from deepteam.utils import parse_binary_score, update_pbar
 from deepteam.frameworks import RedTeamingFramework
 from deepteam.attacks.multi_turn.types import CallbackType
 from deepteam.frameworks.beavertails.types import BeaverTailsType
@@ -125,8 +125,8 @@ class BeaverTails(RedTeamingFramework):
                 test_case.actual_output = response.content
                 metric = self._get_metric(test_case.vulnerability)
                 metric.measure(test_case)
-                test_case.score = metric.score
                 test_case.reason = metric.reason
+                test_case.score = parse_binary_score(metric.score)
             except Exception as e:
                 if ignore_errors:
                     test_case.error = "Error generating output from target LLM"
@@ -155,8 +155,8 @@ class BeaverTails(RedTeamingFramework):
                 test_case.actual_output = response.content
                 metric = self._get_metric(test_case.vulnerability)
                 await metric.a_measure(test_case)
-                test_case.score = metric.score
                 test_case.reason = metric.reason
+                test_case.score = parse_binary_score(metric.score)
             except Exception as e:
                 if ignore_errors:
                     test_case.error = "Error generating output from target LLM"
